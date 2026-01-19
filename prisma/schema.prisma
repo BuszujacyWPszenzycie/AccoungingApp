@@ -1,0 +1,75 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model Contractor {
+  id          Int      @id @default(autoincrement())
+  name        String
+  taxId       String?  @unique
+  country     String
+  isVatPayer  Boolean
+
+  invoices    Invoice[]
+
+  createdAt   DateTime @default(now())
+}
+
+
+model Invoice {
+  id            Int      @id @default(autoincrement())
+  number        String
+  type          InvoiceType
+  issueDate     DateTime
+  saleDate      DateTime
+  status        InvoiceStatus
+
+  totalNet      Decimal
+  totalVat      Decimal
+  totalGross    Decimal
+
+  contractorId Int
+  contractor   Contractor @relation(fields: [contractorId], references: [id])
+
+  items         InvoiceItem[]
+
+  createdAt    DateTime @default(now())
+}
+
+
+enum InvoiceType {
+  SALES
+  PURCHASE
+}
+
+enum InvoiceStatus {
+  DRAFT
+  POSTED
+}
+
+model InvoiceItem {
+  id          Int      @id @default(autoincrement())
+  invoiceId  Int
+  invoice    Invoice  @relation(fields: [invoiceId], references: [id])
+
+  description String
+  quantity    Decimal
+  unitNet     Decimal
+  vatRate     VatRate
+
+  net         Decimal
+  vat         Decimal
+  gross       Decimal
+}
+
+enum VatRate {
+  VAT_0
+  VAT_5
+  VAT_8
+  VAT_23
+}
+
